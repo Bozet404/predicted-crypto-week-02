@@ -45,10 +45,13 @@ def ema(values, span):
 
 
 def closes(pair, limit=72):
-    url = f"https://api.binance.com/api/v3/klines?symbol={pair}&interval=1h&limit={limit}"
+    product = pair.replace("USDT", "-USD")
+    url = (f"https://api.exchange.coinbase.com/products/{product}"
+           f"/candles?granularity=3600")
     req = urllib.request.Request(url, headers={"User-Agent": "calm-tide/1.0"})
     with urllib.request.urlopen(req, timeout=20) as resp:
         rows = json.loads(resp.read())
+    rows = sorted(rows, key=lambda r: r[0])[-limit:]
     return [float(r[4]) for r in rows]
 
 
