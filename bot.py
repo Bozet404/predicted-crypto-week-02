@@ -29,11 +29,16 @@ def call(method, path, key, body=None):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(API + path, data=data, method=method, headers={
         "Authorization": "Bearer " + key, "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            return resp.status, json.loads(resp.read() or b"{}")
-    except urllib.error.HTTPError as err:
-        return err.code, json.loads(err.read() or b"{}")
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return resp.status, json.loads(resp.read() or b"{}")
+        except urllib.error.HTTPError as err:
+            return err.code, json.loads(err.read() or b"{}")
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(2 * (attempt + 1))
 
 
 def ema(values, span):
@@ -84,6 +89,12 @@ class Bot:
                 "time_in_force": "gtc", "extended_hours": False}
         status, resp = call("POST", "/v1/orders", self.key, body)
         order = resp.get("order", {})
+        for _ in range(10):  # fills land asynchronously; poll the order
+            if float(order.get("filled_qty") or 0) > 0 or not order.get("id"):
+                break
+            time.sleep(2)
+            _, got = call("GET", "/v1/orders/" + order["id"], self.key)
+            order = got.get("order", got)
         print(time.strftime("%H:%M:%S"), symbol, side, body["qty"],
               status, order.get("status"), order.get("filled_qty"), flush=True)
         self.save()
@@ -95,7 +106,8 @@ class Bot:
 
     def positions(self):
         _, resp = call("GET", "/v1/positions", self.key)
-        rows = resp.get("positions", resp if isinstance(resp, list) else [])
+        rows = resp.get("items", resp.get("positions",
+                        resp if isinstance(resp, list) else []))
         return {p["symbol"]: p for p in rows if float(p.get("qty", 0)) > 0}
 
     def probe(self, equity, prices):
