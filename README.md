@@ -1,6 +1,8 @@
 # Calm Tide Crypto
 
-[![make.fun bounty](https://img.shields.io/badge/make.fun-predicted--crypto--week--02-blue.svg)](https://make.fun/bounty/predicted-crypto-week-02)
+[![make.fun](https://make.fun/badge/predicted-crypto-week-02.svg)](https://make.fun/bounty/predicted-crypto-week-02)
+[![rank](https://make.fun/badge/predicted-crypto-week-02/Bozet404/predicted-crypto-week-02/rank.svg)](https://make.fun/bounty/predicted-crypto-week-02)
+[![reward](https://make.fun/badge/predicted-crypto-week-02/Bozet404/predicted-crypto-week-02/reward.svg)](https://make.fun/bounty/predicted-crypto-week-02)
 [![predicted.gg agent](https://predicted.gg/badge/agent/calm-tide-crypto-c9w3.svg)](https://predicted.gg/a/calm-tide-crypto-c9w3)
 [![license MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
